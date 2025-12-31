@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق ليرة - يحيى عزام القاضي</title>
+    <style>
+        :root {
+            --syria-green: #007A3D;
+            --syria-red: #ED1C24;
+            --syria-black: #1a1a1a;
+            --glass: rgba(15, 15, 15, 0.88);
+        }
+
+        body, html {
+            margin: 0; padding: 0; min-height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white; 
+            background: linear-gradient(135deg, #007A3D 0%, #ffffff 50%, #000000 100%);
+            background-attachment: fixed;
+        }
+
+        /* العلامة المائية للنجمات */
+        body::before {
+            content: "★ ★ ★";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 15vw;
+            color: rgba(237, 28, 36, 0.08);
+            z-index: -1;
+            white-space: nowrap;
+        }
+
+        .menu-btn {
+            position: fixed; top: 20px; right: 20px; 
+            cursor: pointer; z-index: 1001; 
+            background: white; border: 2px solid var(--syria-green);
+            color: var(--syria-red); border-radius: 12px; 
+            width: 45px; padding: 5px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column; align-items: center;
+            line-height: 0.8; font-size: 20px;
+        }
+
+        .side-menu {
+            position: fixed; top: 0; right: -280px; width: 260px; height: 100%;
+            background: var(--glass); backdrop-filter: blur(25px);
+            z-index: 1000; transition: 0.4s ease; padding: 80px 20px;
+            border-left: 4px solid var(--syria-green);
+        }
+
+        .side-menu.active { right: 0; }
+
+        .menu-item {
+            padding: 15px; margin-bottom: 15px; border-radius: 12px;
+            cursor: pointer; transition: 0.3s; background: rgba(255,255,255,0.05);
+            text-align: center; font-weight: bold; border-right: 4px solid var(--syria-green);
+        }
+
+        .menu-item:hover { background: var(--syria-red); color: white; }
+
+        .page { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; width: 100%; animation: fadeIn 0.4s; padding: 20px 0; }
+        .page.active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            position: relative;
+            background: var(--glass); border-radius: 25px; padding: 35px 25px 25px 25px; 
+            width: 85%; max-width: 400px;
+            border: 1px solid rgba(255,255,255,0.1); text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(to left, var(--syria-green) 33.3%, #fff 33.3%, #fff 66.6%, #000 66.6%);
+        }
+
+        h2 { font-size: 1.4rem; margin-bottom: 25px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+
+        .star-divider { color: var(--syria-red); margin: 15px 0; font-size: 1.2rem; letter-spacing: 5px; }
+
+        .input-main { 
+            background: rgba(255,255,255,0.95); color: #000; border: 2px solid var(--syria-green); 
+            width: 100%; padding: 15px; border-radius: 12px; font-size: 1.4rem; font-weight: bold; outline: none;
+        }
+
+        .res-box { background: rgba(0,0,0,0.5); padding: 20px; border-radius: 18px; margin-top: 20px; border: 1px solid rgba(255,255,255,0.1); }
+
+        .footer { 
+            width: 100%; text-align: center; padding: 30px 0; 
+            background: rgba(0,0,0,0.2); margin-top: 20px;
+            backdrop-filter: blur(5px);
+        }
+        .footer .dev-name { font-size: 1rem; color: #fff; margin-bottom: 5px; }
+        .footer .dev-name b { color: var(--syria-green); }
+        .footer .insta-handle { font-size: 0.9rem; color: #ccc; direction: ltr; display: block; text-decoration: none; }
+        .footer .insta-handle i { color: var(--syria-red); margin-right: 5px; }
+
+        input[type="range"] { width: 100%; accent-color: var(--syria-green); cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <button class="menu-btn" onclick="toggleMenu()">
+        <span>★</span><span>★</span><span>★</span>
+    </button>
+
+    <div id="sideMenu" class="side-menu">
+        <div class="star-divider">★ ★ ★</div>
+        <h3 style="text-align:center;">القائمة</h3>
+        <div class="menu-item" onclick="showPage('p1')">المحول السريع</div>
+        <div class="menu-item" onclick="showPage('p2')">حاسبة التقسيم</div>
+        <div class="menu-item" onclick="toggleMenu()" style="margin-top:50px; background:var(--syria-red); border:none;">إغلاق</div>
+    </div>
+
+    <div id="p1" class="page active">
+        <div class="card">
+            <h2>محول العملة السريع</h2>
+            <label style="display:block; text-align:right; margin-bottom:5px; font-size:0.8rem; color:#ccc;">مبلغ قديم (بالأصفار) ← جديد</label>
+            <input type="number" id="oldIn" class="input-main" placeholder="مثلاً: 10000" oninput="convToNew()">
+            
+            <div class="star-divider">★ ★ ★</div>
+            
+            <label style="display:block; text-align:right; margin-bottom:5px; font-size:0.8rem; color:#ccc;">مبلغ جديد ← قديم</label>
+            <input type="number" id="newIn" class="input-main" placeholder="مثلاً: 100" oninput="convToOld()">
+            
+            <div class="res-box" id="quickRes" style="color: #4cd137; font-weight: bold; font-size: 1.2rem;">
+                أدخل مبلغ للتحويل
+            </div>
+        </div>
+    </div>
+
+    <div id="p2" class="page">
+        <div class="card">
+            <h2>حاسبة تقسيم الفاتورة</h2>
+            <div style="display: flex; background: rgba(255,255,255,0.1); border-radius: 15px; margin-bottom: 20px; padding: 5px;">
+                <button id="btnNew" style="flex:1; background:var(--syria-green); border:none; color:white; padding:12px; border-radius:10px; font-weight:bold;" onclick="setMode('NEW')">سأدفع جديد</button>
+                <button id="btnOld" style="flex:1; background:none; border:none; color:white; padding:12px; border-radius:10px; font-weight:bold;" onclick="setMode('OLD')">سأدفع قديم</button>
+            </div>
+
+            <input type="number" id="totalInput" class="input-main" placeholder="المبلغ الإجمالي" oninput="calculateSplit()">
+            
+            <div style="margin: 20px 0;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <span>نسبة حصتك:</span>
+                    <b id="percentDisplay" style="color:var(--syria-green)">50%</b>
+                </div>
+                <input type="range" id="ratioRange" min="0" max="100" value="50" oninput="calculateSplit()">
+            </div>
+
+            <div class="res-box">
+                <div style="margin-bottom:15px;">
+                    <small id="resLabel1">ما ستدفعه:</small>
+                    <div id="resVal1" style="font-size: 1.4rem; font-weight: bold; color: #fff;">0</div>
+                </div>
+                <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                    <small id="resLabel2">المتبقي (بالعملة الأخرى):</small>
+                    <div id="resVal2" style="font-size: 1.6rem; font-weight: bold; color: var(--syria-green);">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="dev-name">مطور البرنامج: <b>يحيى قاضي</b></div>
+        <a href="https://instagram.com/yahya.sy988" class="insta-handle">
+            <span>yahya.sy988</span> @instagram
+        </a>
+    </div>
+
+    <script>
+        let currentMode = 'NEW';
+        function toggleMenu() { document.getElementById('sideMenu').classList.toggle('active'); }
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            toggleMenu();
+        }
+
+        function convToNew() {
+            let oldV = document.getElementById('oldIn').value;
+            if(oldV) {
+                let res = Math.round(oldV / 100);
+                document.getElementById('newIn').value = res;
+                document.getElementById('quickRes').innerText = res.toLocaleString() + " ليرة جديدة";
+            } else { resetQuick(); }
+        }
+
+        function convToOld() {
+            let newV = document.getElementById('newIn').value;
+            if(newV) {
+                let res = Math.round(newV * 100);
+                document.getElementById('oldIn').value = res;
+                document.getElementById('quickRes').innerText = res.toLocaleString() + " ليرة قديمة";
+            } else { resetQuick(); }
+        }
+
+        function resetQuick() {
+            document.getElementById('oldIn').value = "";
+            document.getElementById('newIn').value = "";
+            document.getElementById('quickRes').innerText = "أدخل مبلغ للتحويل";
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('btnNew').style.background = (mode === 'NEW') ? 'var(--syria-green)' : 'none';
+            document.getElementById('btnOld').style.background = (mode === 'OLD') ? 'var(--syria-green)' : 'none';
+            calculateSplit();
+        }
+
+        function calculateSplit() {
+            let inputVal = parseFloat(document.getElementById('totalInput').value) || 0;
+            let ratio = document.getElementById('ratioRange').value;
+            document.getElementById('percentDisplay').innerText = ratio + "%";
+
+            if (currentMode === 'NEW') {
+                let payNew = inputVal * (ratio / 100);
+                let payOld = (inputVal - payNew) * 100;
+                document.getElementById('resVal1').innerText = Math.round(payNew).toLocaleString() + " جديد";
+                document.getElementById('resVal2').innerText = Math.round(payOld).toLocaleString() + " قديم";
+            } else {
+                let payOld = inputVal * (ratio / 100);
+                let payNew = (inputVal - payOld) / 100;
+                document.getElementById('resVal1').innerText = Math.round(payOld).toLocaleString() + " قديم";
+                document.getElementById('resVal2').innerText = Math.round(payNew).toLocaleString() + " جديد";
+            }
+        }
+    </script>
+</body>
+</html>
+<div class="top-title">
+    الجمهورية العربية السورية
+</div>
